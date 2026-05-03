@@ -1,0 +1,37 @@
+database:
+  connection_string: "postgresql://user:password@localhost/mi_db"
+
+checks:
+  - table: orders
+    column: order_id
+    check: unique
+    description: "No puede haber dos órdenes con el mismo ID"
+
+  - table: orders
+    column: customer_id
+    check: not_null
+    description: "Toda orden debe tener un cliente"
+
+  - table: orders
+    column: amount
+    check: value_range
+    min: 0
+    max: 500000
+    description: "Montos fuera de rango son sospechosos"
+
+  - table: orders
+    column: status
+    check: accepted_values
+    values: ["pending", "confirmed", "shipped", "delivered", "cancelled"]
+    description: "Solo estados válidos del sistema"
+
+  - table: orders
+    check: min_rows
+    min: 1
+    description: "La tabla no puede estar vacía"
+
+  - table: orders
+    column: created_at
+    check: freshness
+    max_hours: 24
+    description: "Si tiene más de 24h sin datos, algo falló en el pipeline"
